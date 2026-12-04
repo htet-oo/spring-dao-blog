@@ -1,327 +1,214 @@
 # Spring DAO Blog
 
-A web-based blog application developed using Java and the Spring Framework.
+日本語 | [English](README.en.md)
 
-This project implements a layered architecture using Spring MVC, Spring Security, Hibernate, MySQL, JSP, and JSTL. It provides user management, authentication, authorization, blog post management, password recovery, form validation, image upload, search, and Excel export functionality.
+JavaとSpring Frameworkで開発した、ブログ管理Webアプリケーションです。
 
-## Features
+Spring MVC、Spring Security、Hibernate、MySQL、JSP、JSTLを使い、Controller → Service → DAO の3層構造で設計しました。ユーザー管理、認証・認可、ブログ投稿の管理、メールによるパスワード再設定、入力チェック、プロフィール画像のアップロード、検索、Excel出力の機能があります。
 
-### Authentication & Authorization
+## デモ
 
-- User login and logout
-- Spring Security authentication
-- Role-based authorization
-- Admin and User roles
-- BCrypt password encryption
-- Password recovery via email
-- Password reset using a secure reset token
+**[デモ動画を見る（2分48秒）](https://drive.google.com/file/d/1ztkML6-Fw7Bpvos8hyWWZaYHSGxrQYm4/view?usp=sharing)**
 
-### User Management
+動画では次の内容を確認できます。
 
-- Create users
-- Edit user information
-- Delete users
-- Search users
-- Upload user profile images
-- Display user profile images
-- Role assignment
-- Export user information to Excel
+- ログインと、認証に失敗したときのエラーメッセージ
+- パスワード再設定：メールアドレスの入力、再設定メールの受信、新しいパスワードの設定
+- プロフィール画像付きのユーザー登録
+- ユーザーの編集・削除
+- ユーザー検索
+- ユーザー一覧のExcel出力
+- ブログ投稿の作成・編集・削除・検索
 
-### Blog Post Management
+## 主な機能
 
-- Create blog posts
-- View blog posts
-- Edit blog posts
-- Delete blog posts
-- Search blog posts
-- View posts by specific users
-- User-based post ownership
-- Users can manage only their own posts
+### 認証・認可
 
-### Validation
+- Spring Securityによるログイン・ログアウト
+- ロールによるアクセス制御（AdminとUser）
+- BCryptによるパスワードの暗号化
+- メールによるパスワード再設定（再設定用トークンを使用）
 
-- Form validation using Bean Validation
-- Required field validation
-- Input error messages
+### ユーザー管理
 
-## Technologies
+- ユーザーの登録・編集・削除
+- ユーザー検索
+- プロフィール画像のアップロードと表示
+- ロールの割り当て
+- ユーザー情報のExcel出力
 
-### Backend
+### ブログ投稿管理
 
-- Java 17
-- Spring Framework 5.3
-- Spring MVC
-- Spring Security 5.8
-- Hibernate ORM
-- Hibernate Validator
+- 投稿の作成・閲覧・編集・削除
+- 投稿の検索
+- 特定のユーザーの投稿の表示
+- 投稿の所有者管理：ユーザーは自分の投稿のみ管理可能
 
-### Database
+### 入力チェック
 
-- MySQL 8.0
+- Bean Validationによるフォームの入力チェック
+- 必須項目のチェックとエラーメッセージの表示
 
-### Frontend
+## 使用技術
 
-- JSP
-- JSTL
-- HTML5
-- CSS3
-- Bootstrap
+| 分類 | 技術 |
+| --- | --- |
+| バックエンド | Java 17、Spring Framework 5.3、Spring MVC、Spring Security 5.8、Hibernate ORM、Hibernate Validator |
+| データベース | MySQL 8.0 |
+| フロントエンド | JSP、JSTL、HTML5、CSS3、Bootstrap |
+| ツール・ライブラリ | Eclipse、Apache Maven、Apache Tomcat、Git、GitHub、Lombok、Apache POI、JavaMail、MySQL Connector/J |
 
-### Tools & Libraries
+## アーキテクチャ
 
-- Eclipse
-- Apache Maven
-- Apache Tomcat
-- Git
-- GitHub
-- Lombok
-- Apache POI
-- JavaMail
-- MySQL Connector/J
+表示、業務処理、データアクセスの役割を分けるため、レイヤードアーキテクチャを採用しました。
 
-## Architecture
-
-The application follows a layered architecture to separate responsibilities between the presentation, business, and data access layers.
-
+```text
 Browser
    |
    v
-Controller Layer
+Controller層
    |
    v
-Service Layer
+Service層
    |
    v
-DAO Layer
+DAO層
    |
    v
 Hibernate / JDBC
    |
    v
-MySQL Database
-
-### Controller Layer
-
-Handles HTTP requests, form submissions, validation, and communication between the web interface and the service layer.
-
-Examples:
-
-- `UserController`
-- `PostController`
-- `ForgetPasswordController`
-
-### Service Layer
-
-Contains application business logic and coordinates operations between controllers and the DAO layer.
-
-Examples:
-
-- `UserService`
-- `PostService`
-- `RoleService`
-
-### DAO Layer
-
-Handles database operations such as creating, retrieving, updating, searching, and deleting data.
-
-Examples:
-
-- `UserDao`
-- `PostDao`
-- `RoleDao`
-
-### Entity Layer
-
-Represents database tables and relationships using JPA/Hibernate entities.
-
-Examples:
-
-- `User`
-- `Post`
-- `Role`
-
-## Security
-
-Spring Security is used to protect application resources and implement role-based access control.
-
-### Roles
-
-- `Admin`
-- `User`
-
-### Admin
-
-Administrators can:
-
-- Manage users
-- Create users
-- Edit users
-- Delete users
-- View user information
-- View posts
-
-### User
-
-Users can:
-
-- Login
-- View posts
-- Create their own posts
-- Edit their own posts
-- Delete their own posts
-- View other users' posts
-- Search users and posts
-- Reset their password
-
-Post ownership is checked using the currently authenticated user's ID.
-
-## Password Security
-
-User passwords are not stored as plain text.
-
-Passwords are encrypted using:
-
-`BCryptPasswordEncoder`
-
-The password flow is:
-
-Plain Password
-      |
-      v
-BCryptPasswordEncoder
-      |
-      v
-BCrypt Hash
-      |
-      v
 MySQL
+```
 
-When a user creates or changes their password, the password is encoded using BCrypt before being stored in the database.
+| 層 | 役割 | クラス例 |
+| --- | --- | --- |
+| Controller | HTTPリクエストの受付、フォーム送信と入力チェックの処理、Service層との連携 | `UserController`、`PostController`、`ForgetPasswordController` |
+| Service | 業務ロジックの実装、ControllerとDAOの仲介 | `UserService`、`PostService`、`RoleService` |
+| DAO | データベース操作（登録・取得・更新・検索・削除） | `UserDao`、`PostDao`、`RoleDao` |
+| Entity | JPA/Hibernateによるテーブルとリレーションのマッピング | `User`、`Post`、`Role` |
 
-## Password Recovery
+## セキュリティ
 
-The application provides password recovery through email.
+Spring Securityでリソースを保護し、ロールに基づいたアクセス制御を行っています。
 
-User
- |
- v
-Forgot Password
- |
- v
-Enter Email
- |
- v
-Generate Reset Token
- |
- v
-Send Email
- |
- v
-Password Reset Link
- |
- v
-Create New Password
- |
- v
-BCrypt Encryption
- |
- v
-Update Database
+| ロール | できること |
+| --- | --- |
+| Admin | ユーザーの登録・編集・削除、ユーザー情報の閲覧、投稿の閲覧 |
+| User | ログイン、自分の投稿の作成・編集・削除、他のユーザーの投稿の閲覧、ユーザーと投稿の検索、パスワードの再設定 |
 
-## Excel Export
+投稿の所有者は、ログイン中のユーザーのIDで確認しています。
 
-The application can export user information to an Excel file using Apache POI.
+### パスワードの保護
 
-Exported information includes:
+パスワードは平文では保存しません。ユーザー登録時とパスワード変更時に、`BCryptPasswordEncoder` で暗号化してからMySQLに保存します。
 
-- Name
-- Email
-- Created Date
+```text
+平文パスワード -> BCryptPasswordEncoder -> BCryptハッシュ -> MySQL
+```
 
-## Image Upload
+### パスワード再設定
 
-The application supports profile image uploads when creating or editing users.
+```text
+パスワードを忘れた場合 -> メールアドレス入力 -> 再設定トークン生成 -> メール送信
+   -> 再設定リンク -> 新しいパスワード入力 -> BCrypt暗号化 -> データベース更新
+```
 
-Uploaded images are stored in:
+## Excel出力
 
-`src/main/webapp/resources/img/`
+Apache POIを使い、ユーザー一覧をExcelファイルとして出力できます。出力項目は、名前、メールアドレス、登録日です。
 
-The images can then be displayed in the user list.
+## 画像アップロード
 
-## Screenshots
+ユーザーの登録・編集時にプロフィール画像をアップロードできます。画像は `src/main/webapp/resources/img/` に保存され、ユーザー一覧に表示されます。
 
-### Login
+## スクリーンショット
+
+### ログイン
 
 ![Login](GitPhoto/Login.png)
 
-### Admin User List
+### 管理者：ユーザー一覧
 
 ![Admin User List](GitPhoto/UserList.png)
 
-### User Home
+### ユーザーのホーム画面
 
 ![User Home](GitPhoto/UserHomeView.png)
 
-### Create Post
+### 投稿の作成
 
 ![Create Post](GitPhoto/UserPostCreatView.png)
 
-### Admin - Create User
+### 管理者：ユーザー登録
 
 ![Admin Create User](GitPhoto/AdminUserCreate.png)
 
-### Admin - View Other User's Posts
+### 管理者：他のユーザーの投稿を表示
 
 ![Admin Viewing Other User's Posts](GitPhoto/AdminViewingOtherPost.png)
 
-### Search User
+### ユーザー検索
 
 ![Search User](GitPhoto/SearchUser.png)
 
-### Export User List to Excel
+### ユーザー一覧のExcel出力
 
 ![Export User List to Excel](GitPhoto/ExportingUserListExcel.png)
 
-### Password Reset Email
+### パスワード再設定メール
 
 ![Password Reset Email](GitPhoto/PasswordResetLinkEmail.png)
 
-### Password Reset
+### パスワード再設定
 
 ![Password Reset](GitPhoto/PasswordResetViaEmail.png)
 
-## What I Learned
+## 環境構築
 
-Through this project, I gained practical experience in:
+### 必要なもの
 
-- Java web application development
-- Spring MVC
-- Spring Security
-- Hibernate
-- MySQL
-- Layered architecture
-- Authentication and authorization
-- Role-based access control
-- CRUD operations
-- Form validation
-- BCrypt password encryption
-- Email-based password recovery
-- File upload
-- Excel generation using Apache POI
-- Git and GitHub
+- Java 17
+- Apache Maven
+- Apache Tomcat
+- MySQL 8.0
 
-## Future Improvements
+### 手順
 
-- Improve UI/UX design
-- Add pagination for users and posts
-- Improve post search functionality
-- Improve error handling
-- Add automated tests
-- Improve security configuration
-- Add post categories and tags
-- Add user profile editing
+1. リポジトリをクローンします。
 
-## Author
+   ```bash
+   git clone https://github.com/htet-oo/spring-dao-blog.git
+   ```
+
+2. アプリケーション用のMySQLデータベースを作成します。
+3. プロジェクトの設定ファイルで、データベースの接続情報（URL、ユーザー名、パスワード）を設定します。
+4. パスワード再設定メールの送信に使うメール（SMTP）設定を行います。
+5. Mavenでビルドし、Tomcatにデプロイします。
+
+データベースやメールの実際の認証情報は、リポジトリにコミットしないでください。
+
+## このプロジェクトで学んだこと
+
+- Spring MVCとレイヤードアーキテクチャによるJava Webアプリケーションの開発
+- Spring Securityによる認証・認可とロールベースのアクセス制御
+- HibernateとMySQLを使ったCRUD処理と検索
+- BCryptによるパスワード保護と、トークンを使ったメールでのパスワード再設定
+- 入力チェック、ファイルアップロード、Apache POIによるExcel出力
+- GitとGitHubによるバージョン管理
+
+## 今後の改善点
+
+- UI/UXの改善
+- ユーザーと投稿のページネーション追加
+- 投稿検索の改善
+- エラーハンドリングの改善
+- 自動テストの追加
+- セキュリティ設定の強化
+- 投稿のカテゴリとタグの追加
+- ユーザープロフィール編集機能の追加
+
+## 作成者
 
 **HTET OO WAI YAN**
 
