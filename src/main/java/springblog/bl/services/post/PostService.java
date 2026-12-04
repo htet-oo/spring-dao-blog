@@ -9,7 +9,9 @@ import springblog.web.form.PostForm;
 
 public interface PostService {
 	List<PostDTO> getAllPosts();
-
+	
+	List<PostDTO> searchUserPosts(String keyword, int userId);
+	
 	List<PostDTO> searchPosts(String search);
 
 	void deletePost(int id);

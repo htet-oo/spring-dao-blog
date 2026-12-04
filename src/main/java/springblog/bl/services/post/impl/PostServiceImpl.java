@@ -96,6 +96,15 @@ public class PostServiceImpl implements PostService {
 
 	    postDao.savePost(post);
 	}
+	
+	@Override
+	public List<PostDTO> searchUserPosts(String keyword, int userId) {
+	    List<Post> posts = postDao.searchUserPosts(keyword, userId);
+	    if (posts == null) {
+	        return null;
+	    }
+	    return posts.stream().map(item -> new PostDTO(item)).collect(Collectors.toList());
+	}
 
 	@Override
 	public List<PostDTO> getUserPost(int id) {

@@ -10,6 +10,8 @@ public interface PostDao {
 
 	List<Post> searchPosts(String keyword);
 
+	List<Post> searchUserPosts(String keyword, int userId);
+	
 	PostDTO getPostById(int id);
 	
 	Post findById(int id);

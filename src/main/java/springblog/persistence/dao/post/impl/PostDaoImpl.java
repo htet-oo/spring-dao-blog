@@ -61,6 +61,19 @@ public class PostDaoImpl implements PostDao {
 		Post postObj = getSession().get(Post.class, id);
 		return new PostDTO(postObj);
 	}
+	
+	@Override
+	public List<Post> searchUserPosts(String keyword, int userId) {
+	    String hql = "FROM Post AS P "
+	               + "WHERE P.user.id = :userId "
+	               + "AND (P.title LIKE :keyword OR P.description LIKE :keyword)";
+
+	    @SuppressWarnings("unchecked")
+	    Query<Post> query = getSession().createQuery(hql);
+	    query.setParameter("userId", userId);
+	    query.setParameter("keyword", "%" + keyword + "%");
+	    return query.list();
+	}
 
 	@Override
 	public void editPost(Post post) {
@@ -88,6 +101,8 @@ public class PostDaoImpl implements PostDao {
 		return query.list();
 	}
 	
+	
+	
 	@Override
 	public Post findById(int id) {
 		return getSession().get(Post.class, id);
@@ -106,4 +121,5 @@ public class PostDaoImpl implements PostDao {
 		query.setParameter("id", id);
 		return query.getSingleResult();
 	}
+	
 }

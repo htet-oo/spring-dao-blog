@@ -1,9 +1,11 @@
 package springblog.web.controllers;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,13 +52,15 @@ public class PostController {
 
     @RequestMapping("/posts/search")
     public ModelAndView searchPost(
-            @RequestParam("keyword") String keyword) {
+            @RequestParam("keyword") String keyword,
+            Principal principal) {
+
+        User user = userDao.findByEmail(principal.getName());
         ModelAndView mv = new ModelAndView("postListView");
-        List<PostDTO> postList = postService.searchPosts(keyword);
-        mv.addObject("postList", postList);
+        mv.addObject("postList", postService.searchUserPosts(keyword, user.getId()));
         return mv;
     }
-
+    
     @RequestMapping("/posts/delete")
     public ModelAndView deletePost(
             @RequestParam int deleteId,
